@@ -1,26 +1,29 @@
-#!/usr/bin/env python3
-"""News Image entry: write the 6 December 2026 front page to /output/entry.png.
+"""News Image 6 December 2026 — emit the bundled front page.
 
-The image is drawn from scratch by draw_news.py (Pillow, no photos, no
-network) and shipped in this repository as assets/entry.png. This program
-only copies those exact bytes to the output path, so two runs are
-byte-identical.
+The front page itself is stored in this repository at assets/entry.png.
+This program only copies those bytes to /output/entry.png, so every run
+writes exactly the same bytes and uses no network at all.
 """
-import os
+
+from pathlib import Path
 import shutil
+import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "assets", "entry.png")
-DST = "/output/entry.png"
+SOURCE = Path(__file__).resolve().parent / "assets" / "entry.png"
+DESTINATION = Path("/output") / "entry.png"
 
 
-def main():
-    os.makedirs(os.path.dirname(DST), exist_ok=True)
-    shutil.copyfile(SRC, DST)
-    copied = os.path.getsize(DST)
-    assert copied == os.path.getsize(SRC), "copy size mismatch"
-    print("wrote", DST, copied, "bytes")
+def emit() -> int:
+    """Copy the bundled picture out; return a process exit code."""
+    if not SOURCE.is_file():
+        print(f"bundled picture is missing: {SOURCE}", file=sys.stderr)
+        return 1
+    DESTINATION.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(SOURCE, DESTINATION)
+    size = DESTINATION.stat().st_size
+    print(f"wrote {DESTINATION} ({size} bytes)")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(emit())
